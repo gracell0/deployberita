@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Berita</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .berita-detail { border: 1px solid #ddd; padding: 20px; }
+        .berita-detail img { max-width: 100%; height: auto; }
+        .komentar { border: 1px solid #eee; padding: 10px; margin-top: 10px; }
+        .komentar h4 { margin: 0; }
+        .komentar p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>Detail Berita</h1>
+    <div id="berita-detail"></div>
+    <h2>Komentar</h2>
+    <div id="komentar-list"></div>
+
+    <script>
+        const pk = {{ pk }};
+
+        async function loadBeritaDetail() {
+            const response = await fetch(`/berita/${pk}/`);
+            const berita = await response.json();
+            const detail = document.getElementById('berita-detail');
+            detail.innerHTML = `
+                <div class="berita-detail">
+                    <h2>${berita.judul}</h2>
+                    <p>${berita.tanggal}</p>
+                    <p>${berita.isi_berita}</p>
+                    ${berita.gambar ? `<img src="${berita.gambar}" alt="${berita.judul}">` : ''}
+                </div>
+            `;
+        }
+
+        async function loadKomentar() {
+            const response = await fetch('/komentar/');
+            const komentar = await response.json();
+            const list = document.getElementById('komentar-list');
+            komentar.filter(k => k.berita === pk).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'komentar';
+                div.innerHTML = `
+                    <h4>${item.nama}</h4>
+                    <p>${item.tanggal}</p>
+                    <p>${item.isi_komentar}</p>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        loadBeritaDetail();
+        loadKomentar();
+    </script>
+</body>
+</html>
